@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - node-app
+      - flask-app
+    networks:
+      - proxy-network
+
+  node-app:
+    image: mon-app-nodejs
+    networks:
+      - proxy-network
+
+  flask-app:
+    build: ../app-flask-redis
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - redis
+    networks:
+      - proxy-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - proxy-network
+
+networks:
+  proxy-network:
+    

@@ -1,0 +1,30 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - app-network
+
+  order-service:
+    build: ./order-service
+    ports:
+      - "3001:3001"
+    depends_on:
+      - rabbitmq
+    networks:
+      - app-network
+
+
+  notification-service:
+    build: ./notification-service
+    depends_on:
+      - rabbitmq
+    networks:
+      - app-network
+
+
+networks:
+  app-network:
+  
